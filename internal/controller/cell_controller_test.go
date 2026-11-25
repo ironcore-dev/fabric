@@ -4,15 +4,13 @@
 package controller
 
 import (
-	"context"
-
 	fabricv1alpha1 "github.com/ironcore-dev/fabric/api/v1alpha1"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	. "sigs.k8s.io/controller-runtime/pkg/envtest/komega"
 )
 
 const defaultNamespace = "default"
@@ -26,17 +24,15 @@ var _ = Describe("CellReconciler", func() {
 			},
 		}
 		Expect(k8sClient.Create(ctx, cell)).To(Succeed())
-		DeferCleanup(func(ctx context.Context) error {
+		DeferCleanup(func(ctx SpecContext) error {
 			return client.IgnoreNotFound(k8sClient.Delete(ctx, cell))
 		})
 
-		Eventually(func(g Gomega) {
-			g.Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(cell), cell)).To(Succeed())
-			g.Expect(meta.FindStatusCondition(cell.Status.Conditions, fabricv1alpha1.CellConditionTypeBound)).To(And(
-				HaveField("Status", metav1.ConditionFalse),
-				HaveField("Reason", "NodeNotFound"),
-			))
-		}).Should(Succeed())
+		Eventually(Object(cell)).Should(HaveField("Status.Conditions", ContainElement(SatisfyAll(
+			HaveField("Type", fabricv1alpha1.CellConditionTypeBound),
+			HaveField("Status", metav1.ConditionFalse),
+			HaveField("Reason", "NodeNotFound"),
+		))))
 	})
 
 	It("leaves binding status to the Fabriclet when the Node exists", func(ctx SpecContext) {
@@ -53,10 +49,11 @@ var _ = Describe("CellReconciler", func() {
 		Expect(k8sClient.Create(ctx, cell)).To(Succeed())
 		DeferCleanup(k8sClient.Delete, cell)
 
-		Consistently(func(g Gomega) {
-			g.Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(cell), cell)).To(Succeed())
-			g.Expect(meta.FindStatusCondition(cell.Status.Conditions, fabricv1alpha1.CellConditionTypeBound)).To(BeNil())
-		}).Should(Succeed())
+		Consistently(Object(cell)).Should(
+			HaveField("Status.Conditions", Not(ContainElement(
+				HaveField("Type", fabricv1alpha1.CellConditionTypeBound),
+			))),
+		)
 	})
 })
 
