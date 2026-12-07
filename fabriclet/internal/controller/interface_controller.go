@@ -6,6 +6,7 @@ package controller
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/ironcore-dev/fabric/api/v1alpha1"
 	"github.com/ironcore-dev/fabric/cellruntime"
@@ -48,7 +49,14 @@ func (r *InterfaceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
 		return ctrl.Result{}, r.setInterfaceHandle(ctx, iface, fmt.Sprintf("%s://%s", r.CellRuntime.ProviderName(), id))
 	}
 
-	actualState, err := r.CellRuntime.InterfaceState(ctx, iface.Name)
+	id, ok := strings.CutPrefix(iface.Spec.Handle, r.CellRuntime.ProviderName()+"://")
+	if !ok || id == "" {
+		log.Error(nil, "Interface handle does not belong to this provider, setting state to unknown",
+			"Handle", iface.Spec.Handle)
+		return ctrl.Result{}, r.applyOperationState(ctx, iface, v1alpha1.OperationStateUnknown)
+	}
+
+	actualState, err := r.CellRuntime.InterfaceState(ctx, id)
 	if err != nil {
 		log.Error(err, "Checking runtime interface state, setting state to unknown")
 		return ctrl.Result{}, r.applyOperationState(ctx, iface, v1alpha1.OperationStateUnknown)
@@ -61,7 +69,7 @@ func (r *InterfaceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (
 	}
 
 	log.V(1).Info("Setting runtime interface state", "Up", desiredUp)
-	if err := r.CellRuntime.SetInterfaceAdminState(ctx, iface.Name, desiredUp); err != nil {
+	if err := r.CellRuntime.SetInterfaceAdminState(ctx, id, desiredUp); err != nil {
 		log.Error(err, "Setting interface state, setting state to unknown")
 		return ctrl.Result{}, r.applyOperationState(ctx, iface, v1alpha1.OperationStateUnknown)
 	}

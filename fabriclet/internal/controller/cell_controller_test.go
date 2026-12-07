@@ -9,6 +9,7 @@ import (
 
 	"github.com/ironcore-dev/fabric/api/v1alpha1"
 	"github.com/ironcore-dev/fabric/cellruntime"
+	cellruntimetesting "github.com/ironcore-dev/fabric/cellruntime/testing"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -156,6 +157,53 @@ var _ = Describe("CellController", func() {
 			fakeCellRuntime.RLock()
 			defer fakeCellRuntime.RUnlock()
 			g.Expect(fakeCellRuntime.Cells[node.Name]).To(BeNil())
+		}).Should(Succeed())
+	})
+
+	It("should resolve peer ports from the interface handle", func(ctx SpecContext) {
+		By("creating an interface named per node with the port in its handle")
+		portIface := &v1alpha1.Interface{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: node.Name + "-ethernet112",
+			},
+			Spec: v1alpha1.InterfaceSpec{
+				NodeRef: v1alpha1.LocalObjectReference{Name: node.Name},
+				Handle:  cellruntimetesting.ProviderName + "://Ethernet112",
+			},
+		}
+		Expect(k8sClient.Create(ctx, portIface)).To(Succeed())
+		DeferCleanup(k8sClient.Delete, portIface)
+
+		By("creating a cell peering on the interface")
+		cell := &v1alpha1.Cell{
+			ObjectMeta: metav1.ObjectMeta{Namespace: defaultNamespace, GenerateName: "port-cell-"},
+			Spec: v1alpha1.CellSpec{
+				NodeRef: v1alpha1.LocalObjectReference{Name: node.Name},
+				Peers: []v1alpha1.Peer{
+					{InterfaceRef: v1alpha1.LocalObjectReference{Name: portIface.Name}},
+				},
+			},
+		}
+		Expect(k8sClient.Create(ctx, cell)).To(Succeed())
+		DeferCleanup(func(ctx context.Context) error {
+			return client.IgnoreNotFound(k8sClient.Delete(ctx, cell))
+		})
+
+		By("waiting for the runtime to receive the port from the handle")
+		Eventually(func(g Gomega) {
+			fakeCellRuntime.RLock()
+			defer fakeCellRuntime.RUnlock()
+
+			g.Expect(fakeCellRuntime.Cells[node.Name]).NotTo(BeNil())
+			g.Expect(fakeCellRuntime.Cells[node.Name].Config.Peers).To(ConsistOf(
+				HaveField("Interface", &cellruntime.Interface{
+					Metadata: cellruntime.InterfaceMetadata{
+						Name: portIface.Name,
+						UID:  string(portIface.UID),
+					},
+					ID: "Ethernet112",
+				}),
+			))
 		}).Should(Succeed())
 	})
 
