@@ -88,8 +88,8 @@ spec:
             - nodeRef
             type: object
             x-kubernetes-validations:
-            - message: nodeRef is immutable
-              rule: self.nodeRef == oldSelf.nodeRef
+            - message: Cell spec is immutable; replace the Cell to change it
+              rule: self == oldSelf
           status:
             description: status defines the observed state of Cell
             properties:
