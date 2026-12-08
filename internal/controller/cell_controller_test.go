@@ -4,6 +4,8 @@
 package controller
 
 import (
+	"context"
+
 	fabricv1alpha1 "github.com/ironcore-dev/fabric/api/v1alpha1"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -12,8 +14,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	. "sigs.k8s.io/controller-runtime/pkg/envtest/komega"
 )
-
-const defaultNamespace = "default"
 
 var _ = Describe("CellReconciler", func() {
 	It("reports when the referenced Node does not exist", func(ctx SpecContext) {

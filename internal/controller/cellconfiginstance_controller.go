@@ -107,15 +107,19 @@ func (r *CellConfigInstanceReconciler) reconcile(
 		},
 	}
 
+	desiredSpec := cellSpecFromConfig(instance.Spec.CellConfigSpec)
+
 	if err := r.Get(ctx, client.ObjectKeyFromObject(cell), cell); err == nil {
-		if cell.Spec.NodeRef != instance.Spec.NodeRef {
+		// Cell spec is immutable (enforced by a CEL rule); any drift is repaired
+		// by replacing the Cell rather than updating it in place.
+		if !equalConfigSpec(fabricv1alpha1.CellConfigSpec(cell.Spec), instance.Spec.CellConfigSpec) {
 			if err := r.Delete(ctx, cell); client.IgnoreNotFound(err) != nil {
-				return ctrl.Result{}, fmt.Errorf("deleting Cell %s to retarget nodeRef: %w",
+				return ctrl.Result{}, fmt.Errorf("deleting Cell %s to reconcile its immutable spec: %w",
 					client.ObjectKeyFromObject(cell), err)
 			}
 			// TODO: Improve the requeue behaviour
 			return ctrl.Result{RequeueAfter: 1 * time.Second}, r.updateStatus(ctx, instance, nil, metav1.ConditionFalse,
-				"Retargeting", "Recreating Cell to change its immutable nodeRef")
+				"Replacing", "Recreating Cell to reconcile its immutable spec")
 		}
 	} else if !apierrors.IsNotFound(err) {
 		return ctrl.Result{}, fmt.Errorf("getting Cell %s: %w", client.ObjectKeyFromObject(cell), err)
@@ -126,7 +130,7 @@ func (r *CellConfigInstanceReconciler) reconcile(
 			cell.Labels = map[string]string{}
 		}
 		maps.Copy(cell.Labels, instance.Labels)
-		cell.Spec = cellSpecFromConfig(instance.Spec.CellConfigSpec)
+		cell.Spec = desiredSpec
 		return controllerutil.SetControllerReference(instance, cell, r.Scheme)
 	}); err != nil {
 		return ctrl.Result{}, fmt.Errorf("creating or updating Cell %s: %w",

@@ -104,7 +104,7 @@ var _ = Describe("CellConfigInstanceReconciler", func() {
 		Eventually(Get(instance)).Should(Satisfy(apierrors.IsNotFound))
 	})
 
-	It("reverts external edits to the owned Cell (drift)", func(ctx SpecContext) {
+	It("recreates the owned Cell after it is deleted (drift)", func(ctx SpecContext) {
 		instance := newInstance()
 		Expect(k8sClient.Create(ctx, instance)).To(Succeed())
 		DeferCleanup(func(ctx SpecContext) error {
@@ -114,9 +114,9 @@ var _ = Describe("CellConfigInstanceReconciler", func() {
 		cell := ownedCell(instance)
 		Eventually(Object(cell)).Should(HaveField("Spec.Hostname", Equal("switch-a")))
 
-		Eventually(Update(cell, func() {
-			cell.Spec.Hostname = "tampered"
-		})).Should(Succeed())
+		// The Cell spec is immutable, so drift can only occur via deletion; the
+		// controller must re-materialize it.
+		Expect(k8sClient.Delete(ctx, cell)).To(Succeed())
 
 		Eventually(Object(cell)).Should(HaveField("Spec.Hostname", Equal("switch-a")))
 	})
