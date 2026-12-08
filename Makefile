@@ -154,6 +154,18 @@ validate-kustomize: kustomize ## Validate all Kustomize configurations.
 		"$(KUSTOMIZE)" build "$$directory" >/dev/null; \
 	done
 
+##@ Documentation
+
+DOCS_PORT ?= 5173
+
+.PHONY: startdocs
+startdocs: node_modules/.fabric-docs-installed ## Start the local VitePress documentation server.
+	npm run docs:dev -- --host 127.0.0.1 --port $(DOCS_PORT) --strictPort
+
+node_modules/.fabric-docs-installed: package.json package-lock.json
+	npm ci
+	@touch $@
+
 ##@ Build
 
 .PHONY: build

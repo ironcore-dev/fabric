@@ -146,3 +146,9 @@ During deletion, the Cell finalizer keeps the object present while the runtime
 resets the switch. The Cell then becomes `Expired`, its finalizer is removed,
 and the Node is released. The Node and Interface objects remain registered and
 the Node can accept the next Cell.
+
+## Next steps
+
+- [Read a complete single-leaf Cell](/usage/leaf-example), including how routed and relay ports differ.
+- [Compare the SONiC backends](/usage/sonic-backends), including the current cluster-scoped Interface naming constraint.
+- Follow the [Cell lifecycle](/concepts/cell-lifecycle) and [troubleshooting guide](/usage/troubleshooting) before replacing a Cell.
