@@ -8,7 +8,7 @@ import (
 )
 
 // CellSpec defines the desired state of Cell.
-// +kubebuilder:validation:XValidation:rule="self.nodeRef == oldSelf.nodeRef",message="nodeRef is immutable"
+// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Cell spec is immutable; replace the Cell to change it"
 type CellSpec struct {
 	NodeRef LocalObjectReference `json:"nodeRef"`
 

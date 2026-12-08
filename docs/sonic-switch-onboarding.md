@@ -138,8 +138,8 @@ Interfaces, applies the complete switch configuration, and marks the Cell
 
 ## Replacing and deleting a Cell
 
-An active Cell is not hot-updated. Editing its peers, prefixes, or other switch
-configuration does not cause the Fabriclet to apply those changes again.
+A Cell's spec is immutable. The API server rejects any change to its node,
+peers, prefixes, or other switch configuration once the Cell has been created.
 
 To change the configuration, delete the current Cell and create a replacement.
 During deletion, the Cell finalizer keeps the object present while the runtime
