@@ -89,7 +89,7 @@ func main() {
 	}
 
 	setupLog.Info("Starting Fabric controller manager")
-	if err := mgr.Start(ctrl.SetupSignalHandler()); err != nil {
+	if err := mgr.Start(ctx); err != nil {
 		setupLog.Error(err, "Controller manager exited")
 		os.Exit(1)
 	}
