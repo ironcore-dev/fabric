@@ -143,7 +143,7 @@ contribution process.
 
 ## Licensing
 
-Copyright SAP SE or an SAP affiliate company and IronCore contributors. Please see our [LICENSE](LICENSE) for
+Copyright Contributors to the IronCore project. Please see our [LICENSE](LICENSE) for
 copyright and license information. Detailed information including third-party components and their licensing/copyright
 information is available through the [REUSE metadata](REUSE.toml).
 
