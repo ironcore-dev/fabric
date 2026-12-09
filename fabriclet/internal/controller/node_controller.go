@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"time"
 
 	"github.com/ironcore-dev/fabric/api/v1alpha1"
@@ -32,7 +33,6 @@ type NodeReconciler struct {
 
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=nodes,verbs=get;list;watch;create;update;patch
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=nodes/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=interfaces,verbs=get;list;watch
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=cells,verbs=get;list;watch
 
 func (r *NodeReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
@@ -57,6 +57,10 @@ func (r *NodeReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.
 		}
 
 		return ctrl.Result{}, r.setNodeProviderID(ctx, node, fmt.Sprintf("%s://%s", r.CellRuntime.ProviderName(), nodeID))
+	}
+
+	if err := r.reconcileInterfaces(ctx, node); err != nil {
+		return ctrl.Result{}, err
 	}
 
 	cellRef := node.Spec.CellRef
@@ -124,6 +128,79 @@ func (r *NodeReconciler) setNodeProviderID(
 		return fmt.Errorf("setting node provider id: %w", err)
 	}
 	return nil
+}
+
+func (r *NodeReconciler) reconcileInterfaces(ctx context.Context, node *v1alpha1.Node) error {
+	log := ctrl.LoggerFrom(ctx)
+
+	for i := range node.Spec.Interfaces {
+		iface := &node.Spec.Interfaces[i]
+		if iface.Handle != "" {
+			continue
+		}
+
+		log.V(1).Info("Determining and setting handle on interface", "interface", iface.Name)
+		id, err := r.CellRuntime.InterfaceID(ctx, iface.Name)
+		if err != nil {
+			return fmt.Errorf("getting interface %s handle: %w", iface.Name, err)
+		}
+		return r.setInterfaceHandle(ctx, node, i, fmt.Sprintf("%s://%s", r.CellRuntime.ProviderName(), id))
+	}
+
+	var statuses []v1alpha1.InterfaceStatus
+	for i := range node.Spec.Interfaces {
+		iface := &node.Spec.Interfaces[i]
+		state := v1alpha1.OperationStateUnknown
+
+		actualState, err := r.CellRuntime.InterfaceState(ctx, iface.Name)
+		if err != nil {
+			log.Error(err, "Checking runtime interface state, setting state to unknown", "interface", iface.Name)
+		} else {
+			state = boolToOperationState(actualState.Up)
+		}
+
+		statuses = append(statuses, v1alpha1.InterfaceStatus{
+			Name:           iface.Name,
+			OperationState: state,
+		})
+	}
+
+	return r.applyInterfaceStatuses(ctx, node, statuses)
+}
+
+func boolToOperationState(value bool) v1alpha1.OperationState {
+	if value {
+		return v1alpha1.OperationStateUp
+	}
+	return v1alpha1.OperationStateDown
+}
+
+func (r *NodeReconciler) setInterfaceHandle(
+	ctx context.Context,
+	node *v1alpha1.Node,
+	index int,
+	handle string,
+) error {
+	base := node.DeepCopy()
+	node.Spec.Interfaces[index].Handle = handle
+	if err := r.Patch(ctx, node, client.MergeFrom(base)); err != nil {
+		return fmt.Errorf("setting interface handle: %w", err)
+	}
+	return nil
+}
+
+func (r *NodeReconciler) applyInterfaceStatuses(
+	ctx context.Context,
+	node *v1alpha1.Node,
+	statuses []v1alpha1.InterfaceStatus,
+) error {
+	if reflect.DeepEqual(node.Status.Interfaces, statuses) {
+		return nil
+	}
+
+	base := node.DeepCopy()
+	node.Status.Interfaces = statuses
+	return r.Status().Patch(ctx, node, client.MergeFromWithOptions(base, client.MergeFromWithOptimisticLock{}))
 }
 
 func (r *NodeReconciler) enqueueByCell() handler.EventHandler {

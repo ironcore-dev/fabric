@@ -25,8 +25,6 @@ func ForKind(kind schema.GroupVersionKind) interface{} {
 		return &apiv1alpha1.CellSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("CellStatus"):
 		return &apiv1alpha1.CellStatusApplyConfiguration{}
-	case v1alpha1.SchemeGroupVersion.WithKind("Interface"):
-		return &apiv1alpha1.InterfaceApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("InterfaceSpec"):
 		return &apiv1alpha1.InterfaceSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("InterfaceStatus"):

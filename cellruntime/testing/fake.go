@@ -94,14 +94,3 @@ func (r *FakeCellRuntime) InterfaceState(ctx context.Context, iface string) (*ce
 		Up: state,
 	}, nil
 }
-
-func (r *FakeCellRuntime) SetInterfaceAdminState(ctx context.Context, handle string, up bool) error {
-	r.Lock()
-	defer r.Unlock()
-
-	if _, ok := r.InterfaceStates[handle]; !ok {
-		return fmt.Errorf("interface %s %w", handle, cellruntime.ErrNotFound)
-	}
-	r.InterfaceStates[handle] = up
-	return nil
-}

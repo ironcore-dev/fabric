@@ -47,29 +47,10 @@ manifests: controller-gen ## Generate WebhookConfiguration, ClusterRole and Cust
 
 .PHONY: generate
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
-	@# Workaround for an upstream bug in k8s.io/code-generator's applyconfiguration-gen:
-	@# the Extract* functions' parameter is named after the lowercased type name,
-	@# producing the Go keyword "interface" for a type named "Interface", which
-	@# makes controller-gen fail at its own gofmt step. Tolerate that specific
-	@# failure, repair the generated file and make sure the code compiles.
-	@out="$$""("$(CONTROLLER_GEN)" \
+	"$(CONTROLLER_GEN)" \
 		object:headerFile="hack/boilerplate.go.txt" \
 		applyconfiguration:headerFile="hack/boilerplate.go.txt" \
-		paths="./..." 2>&1)" || { \
-		echo "$${out}"; \
-		echo "$${out}" | grep -q 'interface\.go' || exit 1; \
-		echo "Ignoring the above error: repairing the generated interface.go (see Makefile)"; \
-	}
-	@iface_ac="api/v1alpha1/applyconfiguration/api/v1alpha1/interface.go"; \
-	if [ -f "$$iface_ac" ]; then \
-		sed -i.bak \
-			-e 's/(interface \*/(iface */' \
-			-e 's/ExtractInto(interface,/ExtractInto(iface,/' \
-			-e 's/WithName(interface\.Name)/WithName(iface.Name)/' \
-			-e 's/From(interface,/From(iface,/' \
-			"$$iface_ac" && rm "$$iface_ac.bak"; \
-		gofmt -w "$$iface_ac"; \
-	fi
+		paths="./..."
 	go build ./api/...
 
 .PHONY: fmt

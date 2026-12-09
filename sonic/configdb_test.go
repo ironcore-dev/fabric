@@ -390,13 +390,6 @@ func TestConfigDBRuntimeInterfaceState(t *testing.T) {
 	if !state.Up {
 		t.Error("interface state = down, want up")
 	}
-	if err := fixture.runtime.SetInterfaceAdminState(ctx, testEthernet4, false); err != nil {
-		t.Fatalf("setting admin state: %v", err)
-	}
-	value, err := fixture.config.HGet(ctx, "PORT|"+testEthernet4, testAdminStatusField).Result()
-	if err != nil || value != "down" {
-		t.Errorf("admin state = %q, err = %v; want down", value, err)
-	}
 }
 
 func TestHostCommandEntersHostUTSNamespace(t *testing.T) {

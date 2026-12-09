@@ -1,8 +1,9 @@
 # Fabric and SONiC switches
 
-Fabric models network configuration through three resources: `Node`,
-`Interface`, and `Cell`. A Fabriclet runs on each switch and connects these
-Kubernetes resources to a vendor-specific runtime such as SONiC.
+Fabric models network configuration through two resources: `Node` and `Cell`.
+Interfaces are stored inline on their owning Node. A Fabriclet runs on each
+switch and connects these Kubernetes resources to a vendor-specific runtime
+such as SONiC.
 
 The switch OS must allow custom software such as the Fabriclet to run and
 provide the access required by its runtime to configure the switch.
@@ -13,17 +14,16 @@ can be applied.
 
 ## The Fabric model
 
-- A **Node** represents a switch.
-- An **Interface** represents a switch port belonging to that Node.
+- A **Node** represents a switch and contains its switch ports as inline interfaces.
 - A **Cell** describes the fabric configuration assigned to the Node, including
   its identity, loopback addresses, prefixes, and peers.
 
 The Fabriclet is expected to be running before a Cell is created. At startup it
-registers its Node it was told to manage. Only one Cell can
-be bound to a Node at a time.
+registers the Node it was told to manage. Only one Cell can be bound to a
+Node at a time.
 
-For example, a Fabriclet started for `leaf-01` and `Ethernet0` registers
- Node resource equivalent to:
+For example, a Fabriclet started for `leaf-01` and `Ethernet0` registers a
+Node resource equivalent to:
 
 ```yaml
 apiVersion: fabric.ironcore.dev/v1alpha1
@@ -32,16 +32,9 @@ metadata:
   name: leaf-01
 spec:
   providerID: sonic://leaf-01
----
-apiVersion: fabric.ironcore.dev/v1alpha1
-kind: Interface
-metadata:
-  name: Ethernet0
-spec:
-  nodeRef:
-    name: leaf-01
-  handle: sonic://Ethernet0
-  adminState: Up
+  interfaces:
+  - name: Ethernet0
+    handle: sonic://Ethernet0
 ```
 
 ```mermaid
@@ -97,8 +90,8 @@ switch.
 
 ## Applying a Cell
 
-Once the Fabriclet has registered `leaf-01`, `Ethernet0`, and `Ethernet4`, a
-small leaf configuration could look like this:
+Once the Fabriclet has registered `leaf-01` with `Ethernet0` and `Ethernet4`,
+a small leaf configuration could look like this:
 
 ```yaml
 apiVersion: fabric.ironcore.dev/v1alpha1
@@ -133,8 +126,8 @@ configured as routed BGP ports, typically for switch-to-switch links, including
 north-facing uplinks, which generally do not need DHCP relay.
 
 The Fabriclet claims the Node for this Cell, resolves the referenced
-Interfaces, applies the complete switch configuration, and marks the Cell
-`Active` when the runtime reports success.
+interfaces within that Node, applies the complete switch configuration, and
+marks the Cell `Active` when the runtime reports success.
 
 ## Replacing and deleting a Cell
 
@@ -144,5 +137,5 @@ peers, prefixes, or other switch configuration once the Cell has been created.
 To change the configuration, delete the current Cell and create a replacement.
 During deletion, the Cell finalizer keeps the object present while the runtime
 resets the switch. The Cell then becomes `Expired`, its finalizer is removed,
-and the Node is released. The Node and Interface objects remain registered and
-the Node can accept the next Cell.
+and the Node is released. The Node and its inline interfaces remain registered,
+and the Node can accept the next Cell.

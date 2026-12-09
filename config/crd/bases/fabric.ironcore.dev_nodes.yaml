@@ -68,6 +68,28 @@ spec:
                 - namespace
                 - uid
                 type: object
+              interfaces:
+                description: Interfaces contains the interfaces belonging to this
+                  Node.
+                items:
+                  description: InterfaceSpec defines the desired state of an interface
+                    within a Node.
+                  properties:
+                    handle:
+                      description: Handle is the provider specific handle of this
+                        interface.
+                      type: string
+                    name:
+                      description: Name is the node-local name of the interface.
+                      minLength: 1
+                      type: string
+                  required:
+                  - name
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - name
+                x-kubernetes-list-type: map
               providerID:
                 description: ProviderID is the provider internal ID of the node.
                 type: string
@@ -143,6 +165,27 @@ spec:
                 type: array
                 x-kubernetes-list-map-keys:
                 - type
+                x-kubernetes-list-type: map
+              interfaces:
+                description: Interfaces contains the observed state of the interfaces
+                  belonging to this Node.
+                items:
+                  description: InterfaceStatus defines the observed state of an interface
+                    within a Node.
+                  properties:
+                    name:
+                      description: Name is the node-local name of the interface.
+                      type: string
+                    operationState:
+                      description: OperationState is the actual operation state the
+                        interface has.
+                      type: string
+                  required:
+                  - name
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - name
                 x-kubernetes-list-type: map
             type: object
         required:

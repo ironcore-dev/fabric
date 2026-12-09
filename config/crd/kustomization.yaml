@@ -3,7 +3,6 @@
 # It should be run by config/default
 resources:
 - bases/fabric.ironcore.dev_nodes.yaml
-- bases/fabric.ironcore.dev_interfaces.yaml
 - bases/fabric.ironcore.dev_cells.yaml
 # +kubebuilder:scaffold:crdkustomizeresource
 

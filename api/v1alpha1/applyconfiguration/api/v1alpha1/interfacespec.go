@@ -5,21 +5,15 @@
 
 package v1alpha1
 
-import (
-	apiv1alpha1 "github.com/ironcore-dev/fabric/api/v1alpha1"
-)
-
 // InterfaceSpecApplyConfiguration represents a declarative configuration of the InterfaceSpec type for use
 // with apply.
 //
-// InterfaceSpec defines the desired state of Interface.
+// InterfaceSpec defines the desired state of an interface within a Node.
 type InterfaceSpecApplyConfiguration struct {
-	// NodeRef references the node this interface belongs to.
-	NodeRef *LocalObjectReferenceApplyConfiguration `json:"nodeRef,omitempty"`
+	// Name is the node-local name of the interface.
+	Name *string `json:"name,omitempty"`
 	// Handle is the provider specific handle of this interface.
 	Handle *string `json:"handle,omitempty"`
-	// AdminState is the administrative state of the interface.
-	AdminState *apiv1alpha1.AdminState `json:"adminState,omitempty"`
 }
 
 // InterfaceSpecApplyConfiguration constructs a declarative configuration of the InterfaceSpec type for use with
@@ -28,11 +22,11 @@ func InterfaceSpec() *InterfaceSpecApplyConfiguration {
 	return &InterfaceSpecApplyConfiguration{}
 }
 
-// WithNodeRef sets the NodeRef field in the declarative configuration to the given value
+// WithName sets the Name field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
-// If called multiple times, the NodeRef field is set to the value of the last call.
-func (b *InterfaceSpecApplyConfiguration) WithNodeRef(value *LocalObjectReferenceApplyConfiguration) *InterfaceSpecApplyConfiguration {
-	b.NodeRef = value
+// If called multiple times, the Name field is set to the value of the last call.
+func (b *InterfaceSpecApplyConfiguration) WithName(value string) *InterfaceSpecApplyConfiguration {
+	b.Name = &value
 	return b
 }
 
@@ -41,13 +35,5 @@ func (b *InterfaceSpecApplyConfiguration) WithNodeRef(value *LocalObjectReferenc
 // If called multiple times, the Handle field is set to the value of the last call.
 func (b *InterfaceSpecApplyConfiguration) WithHandle(value string) *InterfaceSpecApplyConfiguration {
 	b.Handle = &value
-	return b
-}
-
-// WithAdminState sets the AdminState field in the declarative configuration to the given value
-// and returns the receiver, so that objects can be built by chaining "With" function invocations.
-// If called multiple times, the AdminState field is set to the value of the last call.
-func (b *InterfaceSpecApplyConfiguration) WithAdminState(value apiv1alpha1.AdminState) *InterfaceSpecApplyConfiguration {
-	b.AdminState = &value
 	return b
 }

@@ -8,7 +8,7 @@ package v1alpha1
 // CellSpecApplyConfiguration represents a declarative configuration of the CellSpec type for use
 // with apply.
 //
-// CellSpec defines the desired state of Cell
+// CellSpec defines the desired state of Cell.
 type CellSpecApplyConfiguration struct {
 	NodeRef  *LocalObjectReferenceApplyConfiguration `json:"nodeRef,omitempty"`
 	ID       *string                                 `json:"id,omitempty"`

@@ -235,10 +235,3 @@ func (r *ConfigDBRuntime) InterfaceState(ctx context.Context, iface string) (*ce
 	}
 	return &cellruntime.InterfaceState{Up: up}, nil
 }
-
-func (r *ConfigDBRuntime) SetInterfaceAdminState(ctx context.Context, iface string, adminState bool) error {
-	if err := r.db.SetInterfaceAdminState(ctx, iface, adminState); err != nil {
-		return fmt.Errorf("setting interface %s admin state: %w", iface, err)
-	}
-	return nil
-}
