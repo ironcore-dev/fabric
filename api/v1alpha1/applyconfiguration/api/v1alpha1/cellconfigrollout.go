@@ -11,37 +11,37 @@ import (
 	v1 "k8s.io/client-go/applyconfigurations/meta/v1"
 )
 
-// InterfaceApplyConfiguration represents a declarative configuration of the Interface type for use
+// CellConfigRolloutApplyConfiguration represents a declarative configuration of the CellConfigRollout type for use
 // with apply.
 //
-// Interface is the Schema for the interfaces API
-type InterfaceApplyConfiguration struct {
+// CellConfigRollout is the Schema for the cellconfigrollouts API
+type CellConfigRolloutApplyConfiguration struct {
 	v1.TypeMetaApplyConfiguration `json:",inline"`
 	// metadata is a standard object metadata
 	*v1.ObjectMetaApplyConfiguration `json:"metadata,omitempty"`
-	// spec defines the desired state of Interface
-	Spec *InterfaceSpecApplyConfiguration `json:"spec,omitempty"`
-	// status defines the observed state of Interface
-	Status *InterfaceStatusApplyConfiguration `json:"status,omitempty"`
+	// spec defines the desired state of the CellConfigRollout
+	Spec *CellConfigRolloutSpecApplyConfiguration `json:"spec,omitempty"`
+	// status defines the observed state of the CellConfigRollout
+	Status *CellConfigRolloutStatusApplyConfiguration `json:"status,omitempty"`
 }
 
-// Interface constructs a declarative configuration of the Interface type for use with
+// CellConfigRollout constructs a declarative configuration of the CellConfigRollout type for use with
 // apply.
-func Interface(name, namespace string) *InterfaceApplyConfiguration {
-	b := &InterfaceApplyConfiguration{}
+func CellConfigRollout(name, namespace string) *CellConfigRolloutApplyConfiguration {
+	b := &CellConfigRolloutApplyConfiguration{}
 	b.WithName(name)
 	b.WithNamespace(namespace)
-	b.WithKind("Interface")
+	b.WithKind("CellConfigRollout")
 	b.WithAPIVersion("fabric.ironcore.dev/v1alpha1")
 	return b
 }
 
-func (b InterfaceApplyConfiguration) IsApplyConfiguration() {}
+func (b CellConfigRolloutApplyConfiguration) IsApplyConfiguration() {}
 
 // WithKind sets the Kind field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the Kind field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithKind(value string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithKind(value string) *CellConfigRolloutApplyConfiguration {
 	b.TypeMetaApplyConfiguration.Kind = &value
 	return b
 }
@@ -49,7 +49,7 @@ func (b *InterfaceApplyConfiguration) WithKind(value string) *InterfaceApplyConf
 // WithAPIVersion sets the APIVersion field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the APIVersion field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithAPIVersion(value string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithAPIVersion(value string) *CellConfigRolloutApplyConfiguration {
 	b.TypeMetaApplyConfiguration.APIVersion = &value
 	return b
 }
@@ -57,7 +57,7 @@ func (b *InterfaceApplyConfiguration) WithAPIVersion(value string) *InterfaceApp
 // WithName sets the Name field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the Name field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithName(value string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithName(value string) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.Name = &value
 	return b
@@ -66,7 +66,7 @@ func (b *InterfaceApplyConfiguration) WithName(value string) *InterfaceApplyConf
 // WithGenerateName sets the GenerateName field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the GenerateName field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithGenerateName(value string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithGenerateName(value string) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.GenerateName = &value
 	return b
@@ -75,7 +75,7 @@ func (b *InterfaceApplyConfiguration) WithGenerateName(value string) *InterfaceA
 // WithNamespace sets the Namespace field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the Namespace field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithNamespace(value string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithNamespace(value string) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.Namespace = &value
 	return b
@@ -84,7 +84,7 @@ func (b *InterfaceApplyConfiguration) WithNamespace(value string) *InterfaceAppl
 // WithUID sets the UID field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the UID field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithUID(value types.UID) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithUID(value types.UID) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.UID = &value
 	return b
@@ -93,7 +93,7 @@ func (b *InterfaceApplyConfiguration) WithUID(value types.UID) *InterfaceApplyCo
 // WithResourceVersion sets the ResourceVersion field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the ResourceVersion field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithResourceVersion(value string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithResourceVersion(value string) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.ResourceVersion = &value
 	return b
@@ -102,7 +102,7 @@ func (b *InterfaceApplyConfiguration) WithResourceVersion(value string) *Interfa
 // WithGeneration sets the Generation field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the Generation field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithGeneration(value int64) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithGeneration(value int64) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.Generation = &value
 	return b
@@ -111,7 +111,7 @@ func (b *InterfaceApplyConfiguration) WithGeneration(value int64) *InterfaceAppl
 // WithCreationTimestamp sets the CreationTimestamp field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the CreationTimestamp field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithCreationTimestamp(value metav1.Time) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithCreationTimestamp(value metav1.Time) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.CreationTimestamp = &value
 	return b
@@ -120,7 +120,7 @@ func (b *InterfaceApplyConfiguration) WithCreationTimestamp(value metav1.Time) *
 // WithDeletionTimestamp sets the DeletionTimestamp field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the DeletionTimestamp field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithDeletionTimestamp(value metav1.Time) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithDeletionTimestamp(value metav1.Time) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.DeletionTimestamp = &value
 	return b
@@ -129,7 +129,7 @@ func (b *InterfaceApplyConfiguration) WithDeletionTimestamp(value metav1.Time) *
 // WithDeletionGracePeriodSeconds sets the DeletionGracePeriodSeconds field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the DeletionGracePeriodSeconds field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithDeletionGracePeriodSeconds(value int64) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithDeletionGracePeriodSeconds(value int64) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	b.ObjectMetaApplyConfiguration.DeletionGracePeriodSeconds = &value
 	return b
@@ -139,7 +139,7 @@ func (b *InterfaceApplyConfiguration) WithDeletionGracePeriodSeconds(value int64
 // and returns the receiver, so that objects can be build by chaining "With" function invocations.
 // If called multiple times, the entries provided by each call will be put on the Labels field,
 // overwriting an existing map entries in Labels field with the same key.
-func (b *InterfaceApplyConfiguration) WithLabels(entries map[string]string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithLabels(entries map[string]string) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	if b.ObjectMetaApplyConfiguration.Labels == nil && len(entries) > 0 {
 		b.ObjectMetaApplyConfiguration.Labels = make(map[string]string, len(entries))
@@ -154,7 +154,7 @@ func (b *InterfaceApplyConfiguration) WithLabels(entries map[string]string) *Int
 // and returns the receiver, so that objects can be build by chaining "With" function invocations.
 // If called multiple times, the entries provided by each call will be put on the Annotations field,
 // overwriting an existing map entries in Annotations field with the same key.
-func (b *InterfaceApplyConfiguration) WithAnnotations(entries map[string]string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithAnnotations(entries map[string]string) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	if b.ObjectMetaApplyConfiguration.Annotations == nil && len(entries) > 0 {
 		b.ObjectMetaApplyConfiguration.Annotations = make(map[string]string, len(entries))
@@ -168,7 +168,7 @@ func (b *InterfaceApplyConfiguration) WithAnnotations(entries map[string]string)
 // WithOwnerReferences adds the given value to the OwnerReferences field in the declarative configuration
 // and returns the receiver, so that objects can be build by chaining "With" function invocations.
 // If called multiple times, values provided by each call will be appended to the OwnerReferences field.
-func (b *InterfaceApplyConfiguration) WithOwnerReferences(values ...*v1.OwnerReferenceApplyConfiguration) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithOwnerReferences(values ...*v1.OwnerReferenceApplyConfiguration) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	for i := range values {
 		if values[i] == nil {
@@ -182,7 +182,7 @@ func (b *InterfaceApplyConfiguration) WithOwnerReferences(values ...*v1.OwnerRef
 // WithFinalizers adds the given value to the Finalizers field in the declarative configuration
 // and returns the receiver, so that objects can be build by chaining "With" function invocations.
 // If called multiple times, values provided by each call will be appended to the Finalizers field.
-func (b *InterfaceApplyConfiguration) WithFinalizers(values ...string) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithFinalizers(values ...string) *CellConfigRolloutApplyConfiguration {
 	b.ensureObjectMetaApplyConfigurationExists()
 	for i := range values {
 		b.ObjectMetaApplyConfiguration.Finalizers = append(b.ObjectMetaApplyConfiguration.Finalizers, values[i])
@@ -190,7 +190,7 @@ func (b *InterfaceApplyConfiguration) WithFinalizers(values ...string) *Interfac
 	return b
 }
 
-func (b *InterfaceApplyConfiguration) ensureObjectMetaApplyConfigurationExists() {
+func (b *CellConfigRolloutApplyConfiguration) ensureObjectMetaApplyConfigurationExists() {
 	if b.ObjectMetaApplyConfiguration == nil {
 		b.ObjectMetaApplyConfiguration = &v1.ObjectMetaApplyConfiguration{}
 	}
@@ -199,7 +199,7 @@ func (b *InterfaceApplyConfiguration) ensureObjectMetaApplyConfigurationExists()
 // WithSpec sets the Spec field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the Spec field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithSpec(value *InterfaceSpecApplyConfiguration) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithSpec(value *CellConfigRolloutSpecApplyConfiguration) *CellConfigRolloutApplyConfiguration {
 	b.Spec = value
 	return b
 }
@@ -207,29 +207,29 @@ func (b *InterfaceApplyConfiguration) WithSpec(value *InterfaceSpecApplyConfigur
 // WithStatus sets the Status field in the declarative configuration to the given value
 // and returns the receiver, so that objects can be built by chaining "With" function invocations.
 // If called multiple times, the Status field is set to the value of the last call.
-func (b *InterfaceApplyConfiguration) WithStatus(value *InterfaceStatusApplyConfiguration) *InterfaceApplyConfiguration {
+func (b *CellConfigRolloutApplyConfiguration) WithStatus(value *CellConfigRolloutStatusApplyConfiguration) *CellConfigRolloutApplyConfiguration {
 	b.Status = value
 	return b
 }
 
 // GetKind retrieves the value of the Kind field in the declarative configuration.
-func (b *InterfaceApplyConfiguration) GetKind() *string {
+func (b *CellConfigRolloutApplyConfiguration) GetKind() *string {
 	return b.TypeMetaApplyConfiguration.Kind
 }
 
 // GetAPIVersion retrieves the value of the APIVersion field in the declarative configuration.
-func (b *InterfaceApplyConfiguration) GetAPIVersion() *string {
+func (b *CellConfigRolloutApplyConfiguration) GetAPIVersion() *string {
 	return b.TypeMetaApplyConfiguration.APIVersion
 }
 
 // GetName retrieves the value of the Name field in the declarative configuration.
-func (b *InterfaceApplyConfiguration) GetName() *string {
+func (b *CellConfigRolloutApplyConfiguration) GetName() *string {
 	b.ensureObjectMetaApplyConfigurationExists()
 	return b.ObjectMetaApplyConfiguration.Name
 }
 
 // GetNamespace retrieves the value of the Namespace field in the declarative configuration.
-func (b *InterfaceApplyConfiguration) GetNamespace() *string {
+func (b *CellConfigRolloutApplyConfiguration) GetNamespace() *string {
 	b.ensureObjectMetaApplyConfigurationExists()
 	return b.ObjectMetaApplyConfiguration.Namespace
 }

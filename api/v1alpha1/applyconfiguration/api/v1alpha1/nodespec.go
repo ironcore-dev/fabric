@@ -14,6 +14,8 @@ type NodeSpecApplyConfiguration struct {
 	ProviderID *string `json:"providerID,omitempty"`
 	// CellRef references the active Cell configuration for this Node, if any.
 	CellRef *NamespacedUIDReferenceApplyConfiguration `json:"cellRef,omitempty"`
+	// Interfaces contains the interfaces belonging to this Node.
+	Interfaces []InterfaceSpecApplyConfiguration `json:"interfaces,omitempty"`
 }
 
 // NodeSpecApplyConfiguration constructs a declarative configuration of the NodeSpec type for use with
@@ -35,5 +37,18 @@ func (b *NodeSpecApplyConfiguration) WithProviderID(value string) *NodeSpecApply
 // If called multiple times, the CellRef field is set to the value of the last call.
 func (b *NodeSpecApplyConfiguration) WithCellRef(value *NamespacedUIDReferenceApplyConfiguration) *NodeSpecApplyConfiguration {
 	b.CellRef = value
+	return b
+}
+
+// WithInterfaces adds the given value to the Interfaces field in the declarative configuration
+// and returns the receiver, so that objects can be build by chaining "With" function invocations.
+// If called multiple times, values provided by each call will be appended to the Interfaces field.
+func (b *NodeSpecApplyConfiguration) WithInterfaces(values ...*InterfaceSpecApplyConfiguration) *NodeSpecApplyConfiguration {
+	for i := range values {
+		if values[i] == nil {
+			panic("nil value passed to WithInterfaces")
+		}
+		b.Interfaces = append(b.Interfaces, *values[i])
+	}
 	return b
 }

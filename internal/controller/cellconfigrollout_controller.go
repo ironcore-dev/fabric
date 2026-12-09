@@ -37,7 +37,6 @@ type CellConfigRolloutReconciler struct {
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=cellconfiginstances,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=cellconfiginstances/status,verbs=get
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=nodes,verbs=get;list;watch
-// +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=interfaces,verbs=get;list;watch
 
 func (r *CellConfigRolloutReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	rollout := &fabricv1alpha1.CellConfigRollout{}
@@ -343,12 +342,15 @@ func (r *CellConfigRolloutReconciler) validateConfig(
 		if peer.InterfaceRef.Name == "" {
 			return fmt.Errorf("peer interfaceRef is empty")
 		}
-		iface := &fabricv1alpha1.Interface{}
-		if err := r.Get(ctx, client.ObjectKey{Name: peer.InterfaceRef.Name}, iface); err != nil {
-			if apierrors.IsNotFound(err) {
-				return fmt.Errorf("interface %q not found", peer.InterfaceRef.Name)
+		found := false
+		for _, iface := range node.Spec.Interfaces {
+			if iface.Name == peer.InterfaceRef.Name {
+				found = true
+				break
 			}
-			return fmt.Errorf("getting Interface %q: %w", peer.InterfaceRef.Name, err)
+		}
+		if !found {
+			return fmt.Errorf("interface %q not found on node %q", peer.InterfaceRef.Name, node.Name)
 		}
 	}
 	return nil

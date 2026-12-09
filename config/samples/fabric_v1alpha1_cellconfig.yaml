@@ -10,7 +10,7 @@ metadata:
   name: my-cell-cfg
 spec:
   nodeRef:
-    name: spine-node
+    name: swi1-ab-42
   id: "21"
   hostname: spine-switch
   ips:
@@ -19,6 +19,6 @@ spec:
     - fd00:1234:5678:201::/64
   peers:
     - interfaceRef:
-        name: spine-node-ethernet0
+        name: Ethernet0
     - interfaceRef:
-        name: spine-node-ethernet4
+        name: Ethernet4

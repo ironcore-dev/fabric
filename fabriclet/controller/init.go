@@ -23,21 +23,16 @@ type InitOptions struct {
 func Init(ctx context.Context, c client.Client, nodeName, providerID string, opts InitOptions) error {
 	fieldOwner := client.FieldOwner("node.fabriclet.ironcore.dev/" + nodeName)
 
-	node := v1alpha1.Node(nodeName, "").
-		WithSpec(v1alpha1.NodeSpec().
-			WithProviderID(providerID))
-	if err := c.Apply(ctx, node, fieldOwner); err != nil {
-		return fmt.Errorf("applying node: %w", err)
+	nodeSpec := v1alpha1.NodeSpec().WithProviderID(providerID)
+	for _, ifaceOpts := range opts.Interfaces {
+		nodeSpec.WithInterfaces(v1alpha1.InterfaceSpec().
+			WithName(ifaceOpts.Name).
+			WithHandle(ifaceOpts.Handle))
 	}
 
-	for _, ifaceOpts := range opts.Interfaces {
-		iface := v1alpha1.Interface(ifaceOpts.Name, "").
-			WithSpec(v1alpha1.InterfaceSpec().
-				WithNodeRef(v1alpha1.LocalObjectReference().WithName(nodeName)).
-				WithHandle(ifaceOpts.Handle))
-		if err := c.Apply(ctx, iface, fieldOwner); err != nil {
-			return fmt.Errorf("[interface %s] applying interface: %w", ifaceOpts.Name, err)
-		}
+	node := v1alpha1.Node(nodeName, "").WithSpec(nodeSpec)
+	if err := c.Apply(ctx, node, fieldOwner); err != nil {
+		return fmt.Errorf("applying node: %w", err)
 	}
 
 	return nil
