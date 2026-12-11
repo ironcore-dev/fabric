@@ -12,7 +12,6 @@ import (
 	"github.com/ironcore-dev/fabric/fabriclet/cli"
 	"github.com/ironcore-dev/fabric/sonic"
 	"github.com/spf13/pflag"
-	"k8s.io/apimachinery/pkg/util/sets"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 )
@@ -38,8 +37,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	interfaceSet := sets.New(interfaces...)
-
 	var prov cellruntime.Runtime
 	var err error
 	switch backend {
@@ -63,9 +60,6 @@ func main() {
 		},
 		NodePredicate: func(node *v1alpha1.Node) bool {
 			return node.Name == name
-		},
-		InterfacePredicate: func(iface *v1alpha1.Interface) bool {
-			return interfaceSet.Has(iface.Name)
 		},
 	}); err != nil {
 		setupLog.Error(err, "Error running fabriclet")

@@ -52,7 +52,6 @@ var terminalCellPhases = map[v1alpha1.CellPhase]struct{}{
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=cells/finalizers,verbs=update;patch
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=nodes,verbs=get;list;watch;update;patch
 // +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=nodes/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=fabric.ironcore.dev,resources=interfaces,verbs=get;list;watch
 
 func (r *CellReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
 	cell := &v1alpha1.Cell{}
@@ -244,7 +243,7 @@ func (r *CellReconciler) reconcile(
 		}
 
 		log.V(1).Info("Cell not found, resolving cell config")
-		cfg, err := r.resolveCellConfig(ctx, cell)
+		cfg, err := r.resolveCellConfig(node, cell)
 		if err != nil {
 			return ctrl.Result{}, fmt.Errorf("resolving cell config: %w", err)
 		}
@@ -287,7 +286,7 @@ func (r *CellReconciler) reconcile(
 }
 
 func (r *CellReconciler) resolveCellConfig(
-	ctx context.Context,
+	node *v1alpha1.Node,
 	cell *v1alpha1.Cell,
 ) (*cellruntime.CellConfig, error) {
 	ips := make([]netip.Addr, 0, len(cell.Spec.IPs))
@@ -312,26 +311,27 @@ func (r *CellReconciler) resolveCellConfig(
 
 	peers := make([]cellruntime.Peer, 0, len(cell.Spec.Peers))
 	for _, peer := range cell.Spec.Peers {
-		iface := &v1alpha1.Interface{}
 		ifaceName := peer.InterfaceRef.Name
-		if err := r.Get(ctx, client.ObjectKey{Name: ifaceName}, iface); err != nil {
-			return nil, fmt.Errorf("getting interface %s: %w", ifaceName, err)
+		var iface *v1alpha1.InterfaceSpec
+		for i := range node.Spec.Interfaces {
+			if node.Spec.Interfaces[i].Name == ifaceName {
+				iface = &node.Spec.Interfaces[i]
+				break
+			}
+		}
+		if iface == nil {
+			return nil, fmt.Errorf("interface %s not found on node %s", ifaceName, node.Name)
 		}
 
-		ifaceID, ok := strings.CutPrefix(iface.Spec.Handle, fmt.Sprintf("%s://", r.CellRuntime.ProviderName()))
+		ifaceID, ok := strings.CutPrefix(iface.Handle, fmt.Sprintf("%s://", r.CellRuntime.ProviderName()))
 		if !ok {
-			return nil, fmt.Errorf("interface %s handle %q is invalid", ifaceName, iface.Spec.Handle)
-		}
-
-		if iface.Spec.NodeRef != cell.Spec.NodeRef {
-			return nil, fmt.Errorf("interface %s references different node %s", ifaceName, iface.Spec.NodeRef)
+			return nil, fmt.Errorf("interface %s handle %q is invalid", ifaceName, iface.Handle)
 		}
 
 		peers = append(peers, cellruntime.Peer{
 			Interface: &cellruntime.Interface{
 				Metadata: cellruntime.InterfaceMetadata{
 					Name: ifaceName,
-					UID:  string(iface.UID),
 				},
 				ID: ifaceID,
 			},

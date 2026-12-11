@@ -170,6 +170,9 @@ func (r *ScriptRuntime) renderCell(cfg *cellruntime.CellConfig) ([]byte, error) 
 		if peer.Interface == nil {
 			return nil, terminalCellErrorf(cell, "has a peer without interface")
 		}
+		if _, err := ethernetPortNumber(peer.Interface.ID); err != nil {
+			return nil, terminalCellErrorf(cell, "has invalid Ethernet port ID %q", peer.Interface.ID)
+		}
 		if peer.DHCPRelay == "" {
 			fabricPeers = append(fabricPeers, peer)
 			continue
@@ -200,10 +203,7 @@ func (r *ScriptRuntime) renderCell(cfg *cellruntime.CellConfig) ([]byte, error) 
 		data.LoopbackIPs = append(data.LoopbackIPs, ip.String())
 	}
 	for i, peer := range southPeers {
-		portNum, err := strconv.Atoi(strings.TrimPrefix(peer.Interface.ID, "Ethernet"))
-		if err != nil {
-			return nil, terminalCellErrorf(cell, "has invalid Ethernet port ID %q", peer.Interface.ID)
-		}
+		portNum, _ := ethernetPortNumber(peer.Interface.ID)
 		data.SouthPorts = append(data.SouthPorts, southPort{
 			Port:  peer.Interface.ID,
 			VLAN:  portNum/4 + 1001,
@@ -280,10 +280,6 @@ func (r *ScriptRuntime) InterfaceState(ctx context.Context, iface string) (*cell
 	return &cellruntime.InterfaceState{
 		Up: strings.TrimSpace(string(operstate)) == "up",
 	}, nil
-}
-
-func (r *ScriptRuntime) SetInterfaceAdminState(ctx context.Context, iface string, adminState bool) error {
-	return nil
 }
 
 func terminalCellErrorf(cell, format string, args ...any) error {

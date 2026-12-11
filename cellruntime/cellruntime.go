@@ -34,7 +34,6 @@ type Peer struct {
 
 type InterfaceMetadata struct {
 	Name string
-	UID  string
 }
 
 type Interface struct {
@@ -59,9 +58,6 @@ type Runtime interface {
 	InterfaceID(ctx context.Context, iface string) (string, error)
 	// InterfaceState returns the state of the interface specified by the given interface name.
 	InterfaceState(ctx context.Context, iface string) (*InterfaceState, error)
-	// SetInterfaceAdminState sets the admin state of the interface specified by the given interface
-	// name to the given value.
-	SetInterfaceAdminState(ctx context.Context, iface string, adminState bool) error
 }
 
 type InterfaceState struct {

@@ -50,7 +50,6 @@ type DB interface {
 	EnableLinkLocal(ctx context.Context, interfaceName string) error
 	EnsureBGP(ctx context.Context, cfg BGPConfig) error
 	InterfaceOperUp(ctx context.Context, interfaceName string) (bool, error)
-	SetInterfaceAdminState(ctx context.Context, interfaceName string, up bool) error
 	Reset(ctx context.Context) error
 	Close() error
 }
@@ -276,20 +275,6 @@ func (c *Client) InterfaceOperUp(ctx context.Context, interfaceName string) (boo
 		return false, fmt.Errorf("reading operational state of %s: %w", interfaceName, err)
 	}
 	return value == "up", nil
-}
-
-func (c *Client) SetInterfaceAdminState(ctx context.Context, interfaceName string, up bool) error {
-	if err := validatePortName(interfaceName); err != nil {
-		return err
-	}
-	value := adminDown
-	if up {
-		value = "up"
-	}
-	if err := c.config.HSet(ctx, "PORT|"+interfaceName, "admin_status", value).Err(); err != nil {
-		return fmt.Errorf("setting admin state of %s: %w", interfaceName, err)
-	}
-	return nil
 }
 
 func (c *Client) Reset(ctx context.Context) error {

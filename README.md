@@ -8,7 +8,7 @@
 ## Description
 
 `fabric` models unconfigured nodes as a `Node`. A `Node`
-can have multiple `Interface`s. To actually make a
+can have multiple inline interfaces. To actually make a
 `Node` configured, a `Cell` resource is created referencing
 the `Node` to configure (think of k8s' `Node` <-> `Pod` binding
 with `Node` being a k8s `Node` and `Pod` being a `Cell`

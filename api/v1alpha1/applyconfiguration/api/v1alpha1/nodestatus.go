@@ -14,6 +14,8 @@ import (
 //
 // NodeStatus defines the observed state of Node.
 type NodeStatusApplyConfiguration struct {
+	// Interfaces contains the observed state of the interfaces belonging to this Node.
+	Interfaces []InterfaceStatusApplyConfiguration `json:"interfaces,omitempty"`
 	// Conditions represent the current state of the Node resource.
 	// Each condition has a unique type and reflects the status of a specific aspect of the resource.
 	//
@@ -30,6 +32,19 @@ type NodeStatusApplyConfiguration struct {
 // apply.
 func NodeStatus() *NodeStatusApplyConfiguration {
 	return &NodeStatusApplyConfiguration{}
+}
+
+// WithInterfaces adds the given value to the Interfaces field in the declarative configuration
+// and returns the receiver, so that objects can be build by chaining "With" function invocations.
+// If called multiple times, values provided by each call will be appended to the Interfaces field.
+func (b *NodeStatusApplyConfiguration) WithInterfaces(values ...*InterfaceStatusApplyConfiguration) *NodeStatusApplyConfiguration {
+	for i := range values {
+		if values[i] == nil {
+			panic("nil value passed to WithInterfaces")
+		}
+		b.Interfaces = append(b.Interfaces, *values[i])
+	}
+	return b
 }
 
 // WithConditions adds the given value to the Conditions field in the declarative configuration
