@@ -31,3 +31,8 @@ go.work
 
 # Local agent planning artifacts
 docs/superpowers/
+
+# VitePress
+/node_modules/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist/
