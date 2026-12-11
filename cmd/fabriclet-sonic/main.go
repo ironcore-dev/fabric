@@ -10,6 +10,7 @@ import (
 	"github.com/ironcore-dev/fabric/api/v1alpha1"
 	"github.com/ironcore-dev/fabric/cellruntime"
 	"github.com/ironcore-dev/fabric/fabriclet/cli"
+	fabricletcontroller "github.com/ironcore-dev/fabric/fabriclet/controller"
 	"github.com/ironcore-dev/fabric/sonic"
 	"github.com/spf13/pflag"
 	"k8s.io/apimachinery/pkg/util/sets"
@@ -26,7 +27,8 @@ func main() {
 	pflag.StringVar(&name, "name", name, "Name of the node")
 	pflag.StringVar(&backend, "backend", "script", "Runtime implementation to use (script, configdb)")
 	pflag.StringVar(&redisAddress, "redis-address", "127.0.0.1:6379", "SONiC Redis address used by the configdb backend")
-	pflag.StringSliceVarP(&interfaces, "interface", "I", interfaces, "Names of the interfaces to reconcile")
+	pflag.StringSliceVarP(&interfaces, "interface", "I", interfaces,
+		"Names of the SONiC ports (e.g. Ethernet0) to register and reconcile as Interfaces")
 
 	pflag.Parse()
 
@@ -38,7 +40,15 @@ func main() {
 		os.Exit(1)
 	}
 
-	interfaceSet := sets.New(interfaces...)
+	interfaceSet := sets.New[string]()
+	for _, port := range interfaces {
+		ifaceName, err := fabricletcontroller.InterfaceName(name, port)
+		if err != nil {
+			setupLog.Error(err, "Invalid --interface")
+			os.Exit(1)
+		}
+		interfaceSet.Insert(ifaceName)
+	}
 
 	var prov cellruntime.Runtime
 	var err error

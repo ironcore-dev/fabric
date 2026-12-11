@@ -4,6 +4,11 @@ metadata:
   labels:
     app.kubernetes.io/name: fabric
     app.kubernetes.io/managed-by: kustomize
-  name: interface-sample
+  # Interfaces are named <node>-<lowercased port>; the provider port is kept in
+  # spec.handle.
+  name: swi1-ab-42-ethernet0
 spec:
-  # TODO(user): Add fields here
+  nodeRef:
+    name: swi1-ab-42
+  handle: sonic://Ethernet0
+  adminState: Up

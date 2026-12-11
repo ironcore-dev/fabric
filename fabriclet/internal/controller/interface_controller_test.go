@@ -5,12 +5,14 @@ package controller
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/ironcore-dev/fabric/api/v1alpha1"
 	"github.com/ironcore-dev/fabric/cellruntime/testing"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/rand"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -89,6 +91,47 @@ var _ = Describe("InterfaceController", func() {
 			fakeCellRuntime.RLock()
 			defer fakeCellRuntime.RUnlock()
 			g.Expect(fakeCellRuntime.InterfaceStates[iface.Name]).To(BeTrueBecause("admin state has been set to true"))
+		}).Should(Succeed())
+	})
+
+	It("should address the runtime interface by the ID in the handle", func(ctx SpecContext) {
+		portID := "Ethernet" + rand.String(5)
+
+		By("adding the runtime state to the fake runtime")
+		func() {
+			fakeCellRuntime.Lock()
+			defer fakeCellRuntime.Unlock()
+
+			if fakeCellRuntime.InterfaceStates == nil {
+				fakeCellRuntime.InterfaceStates = make(map[string]bool)
+			}
+			fakeCellRuntime.InterfaceStates[portID] = false
+		}()
+
+		By("creating an interface named per node with the port in its handle")
+		portIface := &v1alpha1.Interface{
+			ObjectMeta: metav1.ObjectMeta{
+				Name: node.Name + "-" + strings.ToLower(portID),
+			},
+			Spec: v1alpha1.InterfaceSpec{
+				NodeRef:    v1alpha1.LocalObjectReference{Name: node.Name},
+				Handle:     fmt.Sprintf("%s://%s", testing.ProviderName, portID),
+				AdminState: v1alpha1.AdminStateUp,
+			},
+		}
+		Expect(k8sClient.Create(ctx, portIface)).To(Succeed())
+		DeferCleanup(k8sClient.Delete, portIface)
+
+		By("waiting for the runtime port to be set up")
+		Eventually(func(g Gomega) {
+			g.Expect(k8sClient.Get(ctx, client.ObjectKeyFromObject(portIface), portIface)).To(Succeed())
+			g.Expect(portIface.Status.OperationState).To(Equal(v1alpha1.OperationStateUp))
+			g.Expect(portIface.Spec.Handle).To(Equal(fmt.Sprintf("%s://%s", testing.ProviderName, portID)))
+
+			fakeCellRuntime.RLock()
+			defer fakeCellRuntime.RUnlock()
+			g.Expect(fakeCellRuntime.InterfaceStates[portID]).To(BeTrueBecause("admin state has been set to true"))
+			g.Expect(fakeCellRuntime.InterfaceStates).NotTo(HaveKey(portIface.Name))
 		}).Should(Succeed())
 	})
 })

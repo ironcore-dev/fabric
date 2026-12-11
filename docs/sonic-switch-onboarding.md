@@ -22,8 +22,8 @@ The Fabriclet is expected to be running before a Cell is created. At startup it
 registers its Node it was told to manage. Only one Cell can
 be bound to a Node at a time.
 
-For example, a Fabriclet started for `leaf-01` and `Ethernet0` registers
- Node resource equivalent to:
+For example, a Fabriclet started with `--name=leaf-01` and
+`--interface=Ethernet0` registers resources equivalent to:
 
 ```yaml
 apiVersion: fabric.ironcore.dev/v1alpha1
@@ -36,13 +36,20 @@ spec:
 apiVersion: fabric.ironcore.dev/v1alpha1
 kind: Interface
 metadata:
-  name: Ethernet0
+  name: leaf-01-ethernet0
 spec:
   nodeRef:
     name: leaf-01
   handle: sonic://Ethernet0
   adminState: Up
 ```
+
+Interfaces are cluster-scoped and SONiC port names are not valid Kubernetes
+object names, so each Interface is named `<node>-<port>` with the port
+lowercased (`leaf-01-ethernet0`). This keeps the same port of different switches
+apart. The SONiC port itself is kept in `spec.handle` (`sonic://Ethernet0`),
+and the Fabriclet configures the port from the handle, not from the object
+name. Interfaces created by hand must set `spec.handle` the same way.
 
 ```mermaid
 flowchart LR
@@ -97,8 +104,9 @@ switch.
 
 ## Applying a Cell
 
-Once the Fabriclet has registered `leaf-01`, `Ethernet0`, and `Ethernet4`, a
-small leaf configuration could look like this:
+Once the Fabriclet has registered `leaf-01` with the Interfaces
+`leaf-01-ethernet0` and `leaf-01-ethernet4`, a small leaf configuration could
+look like this:
 
 ```yaml
 apiVersion: fabric.ironcore.dev/v1alpha1
@@ -120,10 +128,10 @@ spec:
   - fd00:1234:5678:f2:1::/80
   peers:
   - interfaceRef:
-      name: Ethernet0
+      name: leaf-01-ethernet0
     dhcpRelay: fd00:1234:5678:3201::1
   - interfaceRef:
-      name: Ethernet4
+      name: leaf-01-ethernet4
 ```
 
 The first prefix is the advertised summary. Each peer with `dhcpRelay` is

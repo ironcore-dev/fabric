@@ -529,3 +529,29 @@ func TestConfigDBRuntimeCellStatus(t *testing.T) {
 		})
 	}
 }
+
+func TestConfigDBRuntimeApplyUsesPortIDNotInterfaceName(t *testing.T) {
+	ctx := context.Background()
+	fixture := newConfigDBRuntimeFixture(t)
+	cfg := testCell(testLeafHostname)
+	for _, peer := range cfg.Peers {
+		// Interface objects are named per node; only the ID carries the SONiC port.
+		peer.Interface.Metadata.Name = "leaf-42-" + strings.ToLower(peer.Interface.ID)
+	}
+	if err := fixture.runtime.ApplyCell(ctx, "leaf-42", cfg); err != nil {
+		t.Fatalf("applying leaf cell: %v", err)
+	}
+
+	got, err := fixture.config.HGet(ctx, "INTERFACE|"+testFabricPort2, "ipv6_use_link_local_only").Result()
+	if err != nil || got != testLinkLocalValue {
+		t.Errorf("INTERFACE|%s ipv6_use_link_local_only = %q, %v, want %q",
+			testFabricPort2, got, err, testLinkLocalValue)
+	}
+	keys, err := fixture.config.Keys(ctx, "*leaf-42-*").Result()
+	if err != nil {
+		t.Fatalf("listing keys: %v", err)
+	}
+	if len(keys) != 0 {
+		t.Errorf("ConfigDB has keys named after Interface objects: %v", keys)
+	}
+}

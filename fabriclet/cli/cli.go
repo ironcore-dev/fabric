@@ -78,7 +78,9 @@ type Options struct {
 type InitRuntimeFunc func() (rt cellruntime.Runtime)
 
 type RegistrationOptions struct {
-	NodeName   string
+	NodeName string
+	// Interfaces are the provider port names (e.g. Ethernet0) to register as Interfaces of the node.
+	// See fabricletcontroller.InterfaceName for how the Interface objects are named.
 	Interfaces []string
 }
 
@@ -189,19 +191,12 @@ func Run(
 			return fmt.Errorf("determining node ID for registration: %w", err)
 		}
 
-		initOpts := fabricletcontroller.InitOptions{
-			Interfaces: make([]fabricletcontroller.InitInterfaceOptions, 0, len(opts.Registration.Interfaces)),
+		ifaces, err := fabricletcontroller.ResolveInterfaces(
+			ctx, prov, opts.Registration.NodeName, opts.Registration.Interfaces)
+		if err != nil {
+			return fmt.Errorf("resolving interfaces for registration: %w", err)
 		}
-		for _, ifaceName := range opts.Registration.Interfaces {
-			ifaceID, err := prov.InterfaceID(ctx, ifaceName)
-			if err != nil {
-				return fmt.Errorf("determining interface ID for registration: %w", err)
-			}
-			initOpts.Interfaces = append(initOpts.Interfaces, fabricletcontroller.InitInterfaceOptions{
-				Name:   ifaceName,
-				Handle: fmt.Sprintf("%s://%s", prov.ProviderName(), ifaceID),
-			})
-		}
+		initOpts := fabricletcontroller.InitOptions{Interfaces: ifaces}
 
 		providerID := fmt.Sprintf("%s://%s", prov.ProviderName(), nodeID)
 		setupLog.Info(

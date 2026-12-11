@@ -55,12 +55,13 @@ type Runtime interface {
 	// CellStatus returns the current cell status from the specified node.
 	CellStatus(ctx context.Context, node string) (*CellStatus, error)
 
-	// InterfaceID returns the provider internal ID of the interface specified by the given interface name.
+	// InterfaceID returns the provider internal ID of the interface specified by the given provider port
+	// name (e.g. Ethernet0). The ID is stored in the Interface handle as <provider>://<id>.
 	InterfaceID(ctx context.Context, iface string) (string, error)
-	// InterfaceState returns the state of the interface specified by the given interface name.
+	// InterfaceState returns the state of the interface specified by the given provider internal ID.
 	InterfaceState(ctx context.Context, iface string) (*InterfaceState, error)
-	// SetInterfaceAdminState sets the admin state of the interface specified by the given interface
-	// name to the given value.
+	// SetInterfaceAdminState sets the admin state of the interface specified by the given provider
+	// internal ID to the given value.
 	SetInterfaceAdminState(ctx context.Context, iface string, adminState bool) error
 }
 
