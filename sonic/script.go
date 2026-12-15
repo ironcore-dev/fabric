@@ -26,6 +26,7 @@ const (
 	ProviderName = "sonic"
 	doneFlagFile = "/etc/sonic/fabric-cell.done"
 	stateFile    = "/etc/sonic/fabric-cell.state"
+	bgpStateFile = "/etc/sonic/fabric-cell.bgp"
 	bootIDFile   = "/etc/sonic/fabric-cell.bootid"
 	scriptDir    = "/etc/sonic"
 )
@@ -342,6 +343,32 @@ func bgpEstablishedFromVtysh(ctx context.Context) (configured, established int, 
 		}
 	}
 	return configured, established, nil
+}
+
+// bgpEstablishedSetFromVtysh returns the set of BGP neighbors in Established state,
+// keyed by interface name. vtysh errors (FRR not up yet) return an empty set so the
+// caller retries rather than surfacing a reconcile error.
+func bgpEstablishedSetFromVtysh(ctx context.Context) (map[string]bool, error) {
+	out, err := hostCommand(ctx, "vtysh", "-c", "show bgp neighbors json").Output()
+	if err != nil {
+		// FRR/vtysh not answering yet: no sessions are established.
+		return map[string]bool{}, nil
+	}
+	var neighbors map[string]struct {
+		BGPState string `json:"bgpState"`
+	}
+	if err := json.Unmarshal(out, &neighbors); err != nil {
+		// Unparseable output (e.g. a partial/empty response during startup):
+		// treat as no sessions established rather than a hard error.
+		return map[string]bool{}, nil
+	}
+	established := make(map[string]bool, len(neighbors))
+	for name, n := range neighbors {
+		if n.BGPState == "Established" {
+			established[name] = true
+		}
+	}
+	return established, nil
 }
 
 // readBootID returns the current kernel boot ID, used to detect whether the
