@@ -7,9 +7,9 @@ SONiC Operator can bootstrap the switch and start the Fabriclet. Fabriclet owns 
 | Option | How it applies configuration | What to check first |
 | --- | --- | --- |
 | `--backend=script` (default) | Renders and runs SONiC configuration scripts on the host. | The switch image exposes the supported SONiC commands and the Fabriclet has the host access required by that deployment. |
-| `--backend=configdb` | Placeholder for direct ConfigDB operations. | Not implemented on this branch. Use the script backend. |
+| `--backend=configdb` | Applies Cells directly through `ConfigDBRuntime` (`ApplyCell`, `DeleteCell`, `CellStatus`); requires `--redis-address` for the SONiC Redis. | Validate it against your switch before relying on it; its operational readiness is not established here. |
 
-The script runtime can report `Active` without verifying BGP adjacencies or forwarding. Verify the switch state and actual traffic paths separately.
+Before reporting `Active`, the script runtime requires all configured BGP neighbors to be established (zero configured neighbors passes the check) and the Cell's VLAN interfaces to be up. It does not verify forwarding, so verify actual traffic paths separately.
 
 ## Registration inputs
 
@@ -17,4 +17,4 @@ The script runtime can report `Active` without verifying BGP adjacencies or forw
 
 The Interface objects are **cluster-scoped**, and this CLI currently uses the supplied port name as the object name. Repeating `Ethernet0` for several Fabriclets in the same API server does not create one independent object per Node. Resolve the naming model before expanding beyond a single-switch lab.
 
-See [SONiC switch onboarding](/sonic-switch-onboarding), [a single-leaf example](/usage/leaf-example), and the [Fabriclet entry point](https://github.com/ironcore-dev/fabric/blob/main/cmd/fabriclet-sonic/main.go).
+See [SONiC switch onboarding](../sonic-switch-onboarding.md), [a single-leaf example](../usage/leaf-example.md), and the [Fabriclet entry point](https://github.com/ironcore-dev/fabric/blob/main/cmd/fabriclet-sonic/main.go).

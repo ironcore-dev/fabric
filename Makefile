@@ -156,15 +156,20 @@ validate-kustomize: kustomize ## Validate all Kustomize configurations.
 
 ##@ Documentation
 
-DOCS_PORT ?= 5173
+DOCS_IMAGE ?= fabric-docs:latest
+
+.PHONY: docs
+docs: crd-ref-docs ## Generate the API reference from the Go types.
+	"$(CRD_REF_DOCS)" --source-path=./api/v1alpha1 --config=./hack/api-reference/config.yaml --renderer=markdown --output-path=./docs/api-reference/api.md
 
 .PHONY: startdocs
-startdocs: node_modules/.fabric-docs-installed ## Start the local VitePress documentation server.
-	npm run docs:dev -- --host 127.0.0.1 --port $(DOCS_PORT) --strictPort
+startdocs: ## Start the local VitePress based documentation development environment.
+	docker build -t $(DOCS_IMAGE) -f docs/Dockerfile . --load
+	docker run --rm -p 5173:5173 -v `pwd`/:/app $(DOCS_IMAGE)
 
-node_modules/.fabric-docs-installed: package.json package-lock.json
-	npm ci
-	@touch $@
+.PHONY: cleandocs
+cleandocs: ## Remove all local VitePress documentation Docker images (cleanup).
+	docker container prune --force --filter "label=project=fabric"
 
 ##@ Build
 
@@ -260,12 +265,14 @@ KUSTOMIZE ?= $(LOCALBIN)/kustomize
 CONTROLLER_GEN ?= $(LOCALBIN)/controller-gen
 ENVTEST ?= $(LOCALBIN)/setup-envtest
 ADDLICENSE ?= $(LOCALBIN)/addlicense
+CRD_REF_DOCS ?= $(LOCALBIN)/crd-ref-docs
 GOLANGCI_LINT = $(LOCALBIN)/golangci-lint
 
 ## Tool Versions
 KUSTOMIZE_VERSION ?= v5.8.1
 CONTROLLER_TOOLS_VERSION ?= v0.20.1
 ADDLICENSE_VERSION ?= v1.1.1
+CRD_REF_DOCS_VERSION ?= v0.3.0
 
 #ENVTEST_VERSION is the version of controller-runtime release branch to fetch the envtest setup script (i.e. release-0.20)
 ENVTEST_VERSION ?= $(shell v='$(call gomodver,sigs.k8s.io/controller-runtime)'; \
@@ -322,6 +329,11 @@ $(GOLANGCI_LINT): $(LOCALBIN)
 addlicense: $(ADDLICENSE) ## Download addlicense locally if necessary.
 $(ADDLICENSE): $(LOCALBIN)
 	$(call go-install-tool,$(ADDLICENSE),github.com/google/addlicense,$(ADDLICENSE_VERSION))
+
+.PHONY: crd-ref-docs
+crd-ref-docs: $(CRD_REF_DOCS) ## Download crd-ref-docs locally if necessary.
+$(CRD_REF_DOCS): $(LOCALBIN)
+	$(call go-install-tool,$(CRD_REF_DOCS),github.com/elastic/crd-ref-docs,$(CRD_REF_DOCS_VERSION))
 
 # go-install-tool will 'go install' any package with custom target and name of binary, if it doesn't exist
 # $1 - target path with name of binary

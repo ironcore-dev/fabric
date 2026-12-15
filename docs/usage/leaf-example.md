@@ -1,6 +1,6 @@
 # Read a leaf Cell
 
-This example is for one disposable lab switch, `leaf-01`. It shows how the parts fit together; do not apply the addresses or the Cell to a real fabric unchanged. Start with the [SONiC onboarding guide](/sonic-switch-onboarding) and make sure the Fabriclet has registered both ports.
+This example is for one disposable lab switch, `leaf-01`. It shows how the parts fit together; do not apply the addresses or the Cell to a real fabric unchanged. Start with the [SONiC onboarding guide](../sonic-switch-onboarding.md) and make sure the Fabriclet has registered both ports.
 
 | Example port | Physical purpose | Cell setting |
 | --- | --- | --- |
@@ -40,4 +40,4 @@ spec:
 - `dhcpRelay` is a bare IP address, not a host-and-port value. Spines do not accept DHCP-relay peers.
 - Each peer references a registered Interface on the same Node, with a matching runtime handle. For example, `Ethernet0` must resolve to the SONiC port you actually intend to use.
 
-Check the resource phase and read the runtime logs before treating the lab as ready. See [Troubleshooting](/usage/troubleshooting) for the read-only checks.
+Check the resource phase and read the runtime logs before treating the lab as ready. See [Troubleshooting](../usage/troubleshooting.md) for the read-only checks.

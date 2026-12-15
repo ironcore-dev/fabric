@@ -149,6 +149,6 @@ the Node can accept the next Cell.
 
 ## Next steps
 
-- [Read a complete single-leaf Cell](/usage/leaf-example), including how routed and relay ports differ.
-- [Compare the SONiC backends](/usage/sonic-backends), including the current cluster-scoped Interface naming constraint.
-- Follow the [Cell lifecycle](/concepts/cell-lifecycle) and [troubleshooting guide](/usage/troubleshooting) before replacing a Cell.
+- [Read a complete single-leaf Cell](usage/leaf-example.md), including how routed and relay ports differ.
+- [Compare the SONiC backends](usage/sonic-backends.md), including the current cluster-scoped Interface naming constraint.
+- Follow the [Cell lifecycle](concepts/cell-lifecycle.md) and [troubleshooting guide](usage/troubleshooting.md) before replacing a Cell.

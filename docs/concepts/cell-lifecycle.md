@@ -32,6 +32,6 @@ sequenceDiagram
 
 ## Planning a change
 
-The API server fixes a Cell's `nodeRef` at creation. Use replacement rather than editing an active Cell to change the applied configuration. Review the intended replacement first, plan for the outage, and confirm out-of-band access. The SONiC script backend can reboot the switch during apply and reset. Before creating the replacement, verify that deletion completed and that the Node's `spec.cellRef` cleared. Do not remove the finalizer just to speed up a routine change.
+The API server makes a Cell's entire spec immutable at creation and rejects any change. Use replacement rather than editing an active Cell to change the applied configuration. Review the intended replacement first, plan for the outage, and confirm out-of-band access. The SONiC script backend can reboot the switch during apply and reset. Before creating the replacement, verify that deletion completed and that the Node's `spec.cellRef` cleared. Do not remove the finalizer just to speed up a routine change.
 
-See [Troubleshooting](/usage/troubleshooting) if the Cell or claim does not clear.
+See [Troubleshooting](../usage/troubleshooting.md) if the Cell or claim does not clear.

@@ -27,7 +27,7 @@ lifecycle, see [SONiC switch onboarding](docs/sonic-switch-onboarding.md).
 
 See the [quickstart](docs/quickstart.md), [architecture](docs/architecture.md),
 and [API reference](docs/api-reference/api.md). To preview the site locally,
-run `make startdocs` with Node.js 24.
+run `make startdocs` (requires Docker) and open http://localhost:5173.
 
 ## Getting Started
 

@@ -17,6 +17,6 @@ flowchart LR
 | [Controller manager](https://github.com/ironcore-dev/fabric/tree/main/cmd/fabric-controller-manager) | Runs cluster-side reconciliation. |
 | [Fabriclet](https://github.com/ironcore-dev/fabric/tree/main/fabriclet) | Registers the managed Node and Interfaces, claims the Node for one Cell, and reconciles the Cell through its runtime. |
 | [Runtime interface](https://github.com/ironcore-dev/fabric/blob/main/cellruntime/cellruntime.go) | Defines the device operations used by the Fabriclet. |
-| [SONiC runtime](https://github.com/ironcore-dev/fabric/tree/main/sonic) | Provides the script backend. The ConfigDB backend is a stub. |
+| [SONiC runtime](https://github.com/ironcore-dev/fabric/tree/main/sonic) | Provides the script backend and the ConfigDB backend (`ConfigDBRuntime`). |
 
-The intended SONiC bootstrap flow is separate: SONiC Operator can use ZTP to start the Fabriclet, but Fabric does not rely on the SONiC Operator API. See [SONiC switch onboarding](/sonic-switch-onboarding).
+The intended SONiC bootstrap flow is separate: SONiC Operator can use ZTP to start the Fabriclet, but Fabric does not rely on the SONiC Operator API. See [SONiC switch onboarding](sonic-switch-onboarding.md).

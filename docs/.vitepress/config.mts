@@ -10,6 +10,25 @@ export default withMermaid({
   base: '/fabric/',
   head: [['link', { rel: 'icon', href: logo }]],
   vite: {
+    // Disable Vite's /__open-in-editor endpoint: unused by docs and, on a
+    // Windows host, a UNC "file" param leaks an NTLM hash via SMB (CVE-2025-30208 class).
+    plugins: [
+      {
+        name: 'disable-open-in-editor',
+        configureServer(server) {
+          // Runs before Vite's own /__open-in-editor middleware, so any
+          // request to that path is refused regardless of the base prefix.
+          server.middlewares.use((req, res, next) => {
+            if ((req.url || '').includes('/__open-in-editor')) {
+              res.statusCode = 403
+              res.end()
+              return
+            }
+            next()
+          })
+        }
+      }
+    ],
     resolve: {
       alias: [
         {

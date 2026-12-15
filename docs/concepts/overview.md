@@ -10,4 +10,4 @@ Fabric describes the network inventory separately from the configuration current
 
 The Fabriclet registers the inventory and uses its runtime to apply the Cell as a whole. The API server rejects changes to a Cell's `nodeRef`. Editing the remaining fields is not a supported way to reapply an active configuration. Delete the old Cell and wait for cleanup and release before assigning a replacement.
 
-See [API Reference](/api-reference/api) for fields and resource scope, or [SONiC switch onboarding](/sonic-switch-onboarding) for an example.
+See [API Reference](../api-reference/api.md) for fields and resource scope, or [SONiC switch onboarding](../sonic-switch-onboarding.md) for an example.
