@@ -21,12 +21,28 @@ func ForKind(kind schema.GroupVersionKind) interface{} {
 	// Group=fabric.ironcore.dev, Version=v1alpha1
 	case v1alpha1.SchemeGroupVersion.WithKind("Cell"):
 		return &apiv1alpha1.CellApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfig"):
+		return &apiv1alpha1.CellConfigApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfigInstance"):
+		return &apiv1alpha1.CellConfigInstanceApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfigInstanceSpec"):
+		return &apiv1alpha1.CellConfigInstanceSpecApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfigInstanceStatus"):
+		return &apiv1alpha1.CellConfigInstanceStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfigRollout"):
+		return &apiv1alpha1.CellConfigRolloutApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfigRolloutSpec"):
+		return &apiv1alpha1.CellConfigRolloutSpecApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfigRolloutStatus"):
+		return &apiv1alpha1.CellConfigRolloutStatusApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfigRolloutStrategy"):
+		return &apiv1alpha1.CellConfigRolloutStrategyApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("CellConfigSpec"):
+		return &apiv1alpha1.CellConfigSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("CellSpec"):
 		return &apiv1alpha1.CellSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("CellStatus"):
 		return &apiv1alpha1.CellStatusApplyConfiguration{}
-	case v1alpha1.SchemeGroupVersion.WithKind("Interface"):
-		return &apiv1alpha1.InterfaceApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("InterfaceSpec"):
 		return &apiv1alpha1.InterfaceSpecApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("InterfaceStatus"):
@@ -43,6 +59,8 @@ func ForKind(kind schema.GroupVersionKind) interface{} {
 		return &apiv1alpha1.NodeStatusApplyConfiguration{}
 	case v1alpha1.SchemeGroupVersion.WithKind("Peer"):
 		return &apiv1alpha1.PeerApplyConfiguration{}
+	case v1alpha1.SchemeGroupVersion.WithKind("RollingUpdateCellConfig"):
+		return &apiv1alpha1.RollingUpdateCellConfigApplyConfiguration{}
 
 	}
 	return nil

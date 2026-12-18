@@ -66,7 +66,7 @@ var _ = Describe("Cell validation", func() {
 				ID:       "1",
 				Hostname: "leaf-01",
 				Peers: []fabricv1alpha1.Peer{
-					{InterfaceRef: fabricv1alpha1.LocalObjectReference{Name: "Ethernet0"}},
+					{InterfaceRef: fabricv1alpha1.LocalObjectReference{Name: testInterfaceName}},
 				},
 			},
 		}

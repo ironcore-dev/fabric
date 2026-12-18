@@ -31,7 +31,6 @@ rules:
   - cellconfiginstances/status
   - cellconfigrollouts/status
   - cells/status
-  - interfaces/status
   - nodes/status
   verbs:
   - get
@@ -55,7 +54,6 @@ rules:
 - apiGroups:
   - fabric.ironcore.dev
   resources:
-  - interfaces
   - nodes
   verbs:
   - create

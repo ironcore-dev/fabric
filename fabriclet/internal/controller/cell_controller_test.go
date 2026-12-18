@@ -17,38 +17,30 @@ import (
 	. "sigs.k8s.io/controller-runtime/pkg/envtest/komega"
 )
 
-const defaultNamespace = "default"
-const testCellHostname = "host.example.org"
-const testDHCPRelay = "dhcp.example.org"
+const (
+	defaultNamespace  = "default"
+	testCellHostname  = "host.example.org"
+	testDHCPRelay     = "dhcp.example.org"
+	testInterfaceName = "Ethernet112"
+)
 
 var _ = Describe("CellController", func() {
-	var (
-		node  *v1alpha1.Node
-		iface *v1alpha1.Interface
-	)
+	var node *v1alpha1.Node
 	BeforeEach(func(ctx SpecContext) {
 		node = &v1alpha1.Node{
 			ObjectMeta: metav1.ObjectMeta{
 				GenerateName: nodeGeneratePrefix,
 			},
+			Spec: v1alpha1.NodeSpec{
+				Interfaces: []v1alpha1.InterfaceSpec{{
+					Name:   testInterfaceName,
+					Handle: "fake://" + testInterfaceName,
+				}},
+			},
 		}
 		Expect(k8sClient.Create(ctx, node)).To(Succeed())
 
 		DeferCleanup(k8sClient.Delete, node)
-
-		iface = &v1alpha1.Interface{
-			ObjectMeta: metav1.ObjectMeta{
-				GenerateName: "interface-",
-			},
-			Spec: v1alpha1.InterfaceSpec{
-				NodeRef: v1alpha1.LocalObjectReference{
-					Name: node.Name,
-				},
-			},
-		}
-		Expect(k8sClient.Create(ctx, iface)).To(Succeed())
-
-		DeferCleanup(k8sClient.Delete, iface)
 	})
 
 	It("should reconcile the cell", func(ctx SpecContext) {
@@ -71,7 +63,7 @@ var _ = Describe("CellController", func() {
 				},
 				Peers: []v1alpha1.Peer{
 					{
-						InterfaceRef: v1alpha1.LocalObjectReference{Name: iface.Name},
+						InterfaceRef: v1alpha1.LocalObjectReference{Name: testInterfaceName},
 						DHCPRelay:    testDHCPRelay,
 					},
 				},
@@ -118,10 +110,9 @@ var _ = Describe("CellController", func() {
 				{
 					Interface: &cellruntime.Interface{
 						Metadata: cellruntime.InterfaceMetadata{
-							Name: iface.Name,
-							UID:  string(iface.UID),
+							Name: testInterfaceName,
 						},
-						ID: iface.Name,
+						ID: testInterfaceName,
 					},
 					DHCPRelay: testDHCPRelay,
 				},
@@ -166,7 +157,7 @@ var _ = Describe("CellController", func() {
 				IPs:      []string{"ffee:ffee::1"},
 				Prefixes: []string{"ffee:ffee::/64"},
 				Peers: []v1alpha1.Peer{
-					{InterfaceRef: v1alpha1.LocalObjectReference{Name: iface.Name}, DHCPRelay: "dhcp.example.org"},
+					{InterfaceRef: v1alpha1.LocalObjectReference{Name: testInterfaceName}, DHCPRelay: testDHCPRelay},
 				},
 			},
 		}
@@ -195,6 +186,20 @@ var _ = Describe("CellController", func() {
 		Eventually(Object(cell)).Should(HaveField("Status.Phase", Equal(v1alpha1.CellDegraded)))
 		// And never silently empty.
 		Expect(cell.Status.Phase).NotTo(BeEmpty())
+	})
+
+	It("rejects a peer interface that is not on the referenced Node", func() {
+		cell := &v1alpha1.Cell{
+			Spec: v1alpha1.CellSpec{
+				NodeRef: v1alpha1.LocalObjectReference{Name: node.Name},
+				Peers: []v1alpha1.Peer{{
+					InterfaceRef: v1alpha1.LocalObjectReference{Name: "Ethernet404"},
+				}},
+			},
+		}
+
+		_, err := (&CellReconciler{CellRuntime: fakeCellRuntime}).resolveCellConfig(node, cell)
+		Expect(err).To(MatchError(ContainSubstring("interface Ethernet404 not found on node " + node.Name)))
 	})
 
 	It("reports when the requested Node is bound to another Cell", func(ctx SpecContext) {

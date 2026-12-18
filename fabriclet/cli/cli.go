@@ -69,10 +69,9 @@ func (o *Flags) AddFlags(fs *pflag.FlagSet) {
 type Options struct {
 	*Flags
 
-	LeaderElectionID   string
-	NodePredicate      func(*fabricv1alpha1.Node) bool
-	InterfacePredicate func(*fabricv1alpha1.Interface) bool
-	Registration       *RegistrationOptions
+	LeaderElectionID string
+	NodePredicate    func(*fabricv1alpha1.Node) bool
+	Registration     *RegistrationOptions
 }
 
 type InitRuntimeFunc func() (rt cellruntime.Runtime)
@@ -229,14 +228,6 @@ func Run(
 		CellRuntimePollImmediateInterval: 50 * time.Millisecond,
 	}).SetupWithManager(mgr); err != nil {
 		return fmt.Errorf("setting up node controller: %w", err)
-	}
-
-	if err := (&internalctrl.InterfaceReconciler{
-		Client:             mgr.GetClient(),
-		CellRuntime:        prov,
-		InterfacePredicate: opts.InterfacePredicate,
-	}).SetupWithManager(mgr); err != nil {
-		return fmt.Errorf("setting up interface controller: %w", err)
 	}
 
 	if err := (&internalctrl.CellReconciler{

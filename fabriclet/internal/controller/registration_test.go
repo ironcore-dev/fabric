@@ -13,16 +13,12 @@ import (
 )
 
 var _ = Describe("Fabriclet registration", func() {
-	It("creates the Node and Interfaces idempotently", func(ctx SpecContext) {
+	It("creates a Node with native interface names idempotently", func(ctx SpecContext) {
 		nodeName := "registration-node-" + rand.String(5)
-		interfaceNames := []string{
-			nodeName + "-eth0",
-			nodeName + "-eth1",
-		}
 		opts := fabricletcontroller.InitOptions{
 			Interfaces: []fabricletcontroller.InitInterfaceOptions{
-				{Name: interfaceNames[0], Handle: "fake://eth0"},
-				{Name: interfaceNames[1], Handle: "fake://eth1"},
+				{Name: testInterfaceName, Handle: "fake://" + testInterfaceName},
+				{Name: "Ethernet4", Handle: "fake://Ethernet4"},
 			},
 		}
 
@@ -31,15 +27,36 @@ var _ = Describe("Fabriclet registration", func() {
 
 		node := &fabricv1alpha1.Node{}
 		Expect(k8sClient.Get(ctx, client.ObjectKey{Name: nodeName}, node)).To(Succeed())
-		Expect(node.Spec.ProviderID).To(Equal("fake://node"))
 		DeferCleanup(k8sClient.Delete, node)
 
-		for i, interfaceName := range interfaceNames {
-			iface := &fabricv1alpha1.Interface{}
-			Expect(k8sClient.Get(ctx, client.ObjectKey{Name: interfaceName}, iface)).To(Succeed())
-			Expect(iface.Spec.NodeRef.Name).To(Equal(nodeName))
-			Expect(iface.Spec.Handle).To(Equal(opts.Interfaces[i].Handle))
-			DeferCleanup(k8sClient.Delete, iface)
+		Expect(node.Spec.ProviderID).To(Equal("fake://node"))
+		Expect(node.Spec.Interfaces).To(HaveLen(len(opts.Interfaces)))
+		for i, iface := range node.Spec.Interfaces {
+			Expect(iface.Name).To(Equal(opts.Interfaces[i].Name))
+			Expect(iface.Handle).To(Equal(opts.Interfaces[i].Handle))
+		}
+	})
+
+	It("allows the same interface name on different Nodes", func(ctx SpecContext) {
+		opts := fabricletcontroller.InitOptions{
+			Interfaces: []fabricletcontroller.InitInterfaceOptions{
+				{Name: "Ethernet0", Handle: "fake://Ethernet0"},
+			},
+		}
+		nodeNames := []string{
+			"registration-node-" + rand.String(5),
+			"registration-node-" + rand.String(5),
+		}
+
+		for _, nodeName := range nodeNames {
+			Expect(fabricletcontroller.Init(ctx, k8sClient, nodeName, "fake://"+nodeName, opts)).To(Succeed())
+			node := &fabricv1alpha1.Node{}
+			Expect(k8sClient.Get(ctx, client.ObjectKey{Name: nodeName}, node)).To(Succeed())
+			DeferCleanup(k8sClient.Delete, node)
+			Expect(node.Spec.Interfaces).To(Equal([]fabricv1alpha1.InterfaceSpec{{
+				Name:   "Ethernet0",
+				Handle: "fake://Ethernet0",
+			}}))
 		}
 	})
 })
