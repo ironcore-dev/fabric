@@ -23,6 +23,12 @@ integrate with `fabric`.
 For a short introduction to the Fabric resources and the SONiC switch
 lifecycle, see [SONiC switch onboarding](docs/sonic-switch-onboarding.md).
 
+## Documentation
+
+See the [quickstart](docs/quickstart.md), [architecture](docs/architecture.md),
+and [API reference](docs/api-reference/api.md). To preview the site locally,
+run `make startdocs` (requires Docker) and open http://localhost:5173.
+
 ## Getting Started
 
 ### Prerequisites
