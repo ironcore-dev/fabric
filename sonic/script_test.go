@@ -154,6 +154,12 @@ func TestRenderCellInvalid(t *testing.T) {
 		"peer with invalid DHCP relay": func(c *cellruntime.CellConfig) {
 			c.Peers[0].DHCPRelay = "not-an-ip"
 		},
+		"south peer with negative Ethernet port ID": func(c *cellruntime.CellConfig) {
+			c.Peers[0].Interface.ID = "Ethernet-1"
+		},
+		"fabric peer with invalid Ethernet port ID": func(c *cellruntime.CellConfig) {
+			c.Peers[2].Interface.ID = "eth108"
+		},
 		"prefix count mismatch": func(c *cellruntime.CellConfig) { c.Prefixes = c.Prefixes[:2] },
 	} {
 		t.Run(name, func(t *testing.T) {

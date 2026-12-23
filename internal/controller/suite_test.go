@@ -30,8 +30,9 @@ const (
 )
 
 const (
-	defaultNamespace = "default"
-	groupLabelKey    = "group"
+	defaultNamespace  = "default"
+	groupLabelKey     = "group"
+	testInterfaceName = "Ethernet0"
 )
 
 var (

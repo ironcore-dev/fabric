@@ -288,8 +288,8 @@ func TestEnsureBGPWritesPersistentUnnumberedIPv6Configuration(t *testing.T) {
 	}
 }
 
-func TestInterfaceStateUsesApplDBAndAdminStateUsesConfigDB(t *testing.T) {
-	ctx, db, config, appl := newTestDB(t)
+func TestInterfaceStateUsesApplDB(t *testing.T) {
+	ctx, db, _, appl := newTestDB(t)
 	if err := appl.HSet(ctx, "PORT_TABLE:Ethernet112", "oper_status", "up").Err(); err != nil {
 		t.Fatal(err)
 	}
@@ -300,17 +300,6 @@ func TestInterfaceStateUsesApplDBAndAdminStateUsesConfigDB(t *testing.T) {
 	if !up {
 		t.Error("operational state = down, want up")
 	}
-
-	if err := db.SetInterfaceAdminState(ctx, "Ethernet112", false); err != nil {
-		t.Fatalf("setting admin state: %v", err)
-	}
-	got, err := config.HGet(ctx, "PORT|Ethernet112", testAdminStatus).Result()
-	if err != nil {
-		t.Fatalf("reading admin state: %v", err)
-	}
-	if got != testAdminDown {
-		t.Errorf("admin_status = %q, want down", got)
-	}
 }
 
 func TestInterfaceOperationsRejectUnknownNames(t *testing.T) {
@@ -320,9 +309,6 @@ func TestInterfaceOperationsRejectUnknownNames(t *testing.T) {
 	}
 	if _, err := db.InterfaceOperUp(ctx, "eth0"); err == nil {
 		t.Error("InterfaceOperUp accepted an unknown interface name")
-	}
-	if err := db.SetInterfaceAdminState(ctx, "eth0", true); err == nil {
-		t.Error("SetInterfaceAdminState accepted an unknown interface name")
 	}
 }
 

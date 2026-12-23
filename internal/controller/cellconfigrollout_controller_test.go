@@ -142,6 +142,44 @@ var _ = Describe("CellConfigRolloutReconciler", func() {
 		).Should(HaveField("Items", BeEmpty()))
 	})
 
+	It("validates peer interfaces against the referenced Node", func(ctx SpecContext) {
+		node := &fabricv1alpha1.Node{
+			ObjectMeta: metav1.ObjectMeta{Name: "node-rollout-interfaces"},
+			Spec: fabricv1alpha1.NodeSpec{
+				Interfaces: []fabricv1alpha1.InterfaceSpec{{Name: testInterfaceName}},
+			},
+		}
+		Expect(k8sClient.Create(ctx, node)).To(Succeed())
+		DeferCleanup(k8sClient.Delete, node)
+
+		sel := map[string]string{groupLabelKey: "rollout-interfaces"}
+		valid := newConfig("cfg-interfaces-valid", node.Name, sel)
+		valid.Spec.Peers = []fabricv1alpha1.Peer{{
+			InterfaceRef: fabricv1alpha1.LocalObjectReference{Name: testInterfaceName},
+		}}
+		invalid := newConfig("cfg-interfaces-invalid", node.Name, sel)
+		invalid.Spec.Peers = []fabricv1alpha1.Peer{{
+			InterfaceRef: fabricv1alpha1.LocalObjectReference{Name: "Ethernet404"},
+		}}
+		Expect(k8sClient.Create(ctx, valid)).To(Succeed())
+		Expect(k8sClient.Create(ctx, invalid)).To(Succeed())
+		DeferCleanup(k8sClient.Delete, valid)
+		DeferCleanup(k8sClient.Delete, invalid)
+
+		rollout := newRollout("rollout-interfaces", sel)
+		Expect(k8sClient.Create(ctx, rollout)).To(Succeed())
+		DeferCleanup(k8sClient.Delete, rollout)
+
+		Eventually(Get(currentInstance(valid))).Should(Succeed())
+		Eventually(Object(rollout)).Should(SatisfyAll(
+			HaveField("Status.DesiredCells", BeEquivalentTo(1)),
+			HaveField("Status.Conditions", ContainElement(SatisfyAll(
+				HaveField("Type", fabricv1alpha1.CellConfigRolloutConditionProgressing),
+				HaveField("Message", ContainSubstring(`interface "Ethernet404" not found on node "node-rollout-interfaces"`)),
+			))),
+		))
+	})
+
 	It("counts available cells as instances become Ready", func(ctx SpecContext) {
 		By("creating a CellConfig and a rollout, then driving the cell Active")
 		ensureNode(ctx, "node-rollout-4")

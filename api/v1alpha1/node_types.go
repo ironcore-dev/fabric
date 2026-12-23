@@ -13,10 +13,45 @@ type NodeSpec struct {
 	ProviderID string `json:"providerID,omitempty"`
 	// CellRef references the active Cell configuration for this Node, if any.
 	CellRef *NamespacedUIDReference `json:"cellRef,omitempty"`
+	// Interfaces contains the interfaces belonging to this Node.
+	// +listType=map
+	// +listMapKey=name
+	// +optional
+	Interfaces []InterfaceSpec `json:"interfaces,omitempty"`
+}
+
+// InterfaceSpec defines the desired state of an interface within a Node.
+type InterfaceSpec struct {
+	// Name is the node-local name of the interface.
+	// +kubebuilder:validation:MinLength=1
+	Name string `json:"name"`
+	// Handle is the provider specific handle of this interface.
+	Handle string `json:"handle,omitempty"`
+}
+
+type OperationState string
+
+const (
+	OperationStateUp      OperationState = "Up"
+	OperationStateDown    OperationState = "Down"
+	OperationStateUnknown OperationState = "Unknown"
+)
+
+// InterfaceStatus defines the observed state of an interface within a Node.
+type InterfaceStatus struct {
+	// Name is the node-local name of the interface.
+	Name string `json:"name"`
+	// OperationState is the actual operation state the interface has.
+	OperationState OperationState `json:"operationState,omitempty"`
 }
 
 // NodeStatus defines the observed state of Node.
 type NodeStatus struct {
+	// Interfaces contains the observed state of the interfaces belonging to this Node.
+	// +listType=map
+	// +listMapKey=name
+	// +optional
+	Interfaces []InterfaceStatus `json:"interfaces,omitempty"`
 	// Conditions represent the current state of the Node resource.
 	// Each condition has a unique type and reflects the status of a specific aspect of the resource.
 	//
